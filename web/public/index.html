@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VeriBounty — Verifiable Milestone Escrow Ledger | Gno.land Onyx-1</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar" role="banner">
+      <div class="topbar-inner">
+        <div class="brand-group">
+          <div class="brand-mark" aria-hidden="true">VB</div>
+          <div>
+            <div class="brand-row">
+              <h1 class="brand-title">VeriBounty</h1>
+              <span class="chain-tag">GNO.LAND</span>
+            </div>
+            <p class="brand-sub">Verifiable Milestone Escrow &amp; Arbitration Terminal</p>
+          </div>
+        </div>
+
+        <div class="telemetry-strip" aria-live="polite">
+          <div class="telemetry-item">
+            <span class="telemetry-label">NETWORK</span>
+            <span class="telemetry-value">
+              <span id="chain-dot" class="status-dot status-dot--pending"></span>
+              <span id="chain-network" class="mono">onyx-1</span>
+            </span>
+          </div>
+          <div class="telemetry-divider" aria-hidden="true"></div>
+          <div class="telemetry-item">
+            <span class="telemetry-label">LIVE HEIGHT</span>
+            <span id="chain-height" class="telemetry-value mono tabular">—</span>
+          </div>
+          <div class="telemetry-divider" aria-hidden="true"></div>
+          <div class="telemetry-item">
+            <span class="telemetry-label">ON-CHAIN REALM</span>
+            <a
+              id="gnoweb-link"
+              class="telemetry-link mono"
+              href="https://onyx.testnets.gno.land/r/veribounty/escrow"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              gno.land/r/veribounty/escrow ↗
+            </a>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button id="refresh-btn" class="btn btn--ghost" type="button" title="Refresh live chain state">
+            Sync
+          </button>
+          <button id="adena-btn" class="btn btn--primary" type="button">
+            Connect Adena
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container" role="main">
+      <!-- Honest Deployment / Connection Status Notice -->
+      <section id="realm-banner" class="notice-banner hidden" role="status" aria-live="polite">
+        <div class="notice-badge">ON-CHAIN STATUS</div>
+        <div class="notice-body">
+          <p id="realm-banner-title" class="notice-title"></p>
+          <p id="realm-banner-desc" class="notice-desc"></p>
+        </div>
+        <div class="notice-actions">
+          <a
+            id="realm-banner-gnoweb"
+            class="btn btn--outline btn--sm"
+            href="https://onyx.testnets.gno.land/r/veribounty/escrow"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Open in gnoweb ↗
+          </a>
+        </div>
+      </section>
+
+      <!-- Adena Wallet Feedback Toast -->
+      <div id="toast-bar" class="toast-bar hidden" role="alert"></div>
+
+      <!-- 4 KPI Metric Cards -->
+      <section class="kpi-grid" aria-label="Protocol Metrics">
+        <article class="kpi-card">
+          <div class="kpi-label">TOTAL VALUE LOCKED (TVL)</div>
+          <div id="kpi-tvl-gnot" class="kpi-value tabular">—</div>
+          <div id="kpi-tvl-ugnot" class="kpi-sub mono tabular">Awaiting live RPC</div>
+        </article>
+        <article class="kpi-card">
+          <div class="kpi-label">TOTAL PAID TO CONTRIBUTORS</div>
+          <div id="kpi-paid-gnot" class="kpi-value tabular">—</div>
+          <div id="kpi-paid-ugnot" class="kpi-sub mono tabular">Awaiting live RPC</div>
+        </article>
+        <article class="kpi-card">
+          <div class="kpi-label">ACTIVE BOUNTIES</div>
+          <div id="kpi-active-count" class="kpi-value tabular">—</div>
+          <div id="kpi-active-breakdown" class="kpi-sub mono tabular">Open · Disputed · Completed</div>
+        </article>
+        <article class="kpi-card">
+          <div class="kpi-label">VERIFIED MILESTONES</div>
+          <div id="kpi-verified-ms" class="kpi-value tabular">—</div>
+          <div id="kpi-reviews-sub" class="kpi-sub mono tabular">Settled &amp; peer-audited</div>
+        </article>
+      </section>
+
+      <!-- Primary Navigation Tabs -->
+      <nav class="tab-bar" role="tablist" aria-label="Dashboard sections">
+        <button
+          class="tab-btn is-active"
+          role="tab"
+          aria-selected="true"
+          data-tab="bounties"
+          type="button"
+        >
+          Bounties Ledger
+          <span id="tab-bounties-count" class="tab-count mono">0</span>
+        </button>
+        <button
+          class="tab-btn"
+          role="tab"
+          aria-selected="false"
+          data-tab="create"
+          type="button"
+        >
+          Create Funded Bounty
+        </button>
+        <button
+          class="tab-btn"
+          role="tab"
+          aria-selected="false"
+          data-tab="verifier"
+          type="button"
+        >
+          SHA-256 Verifier
+        </button>
+        <button
+          class="tab-btn"
+          role="tab"
+          aria-selected="false"
+          data-tab="leaderboard"
+          type="button"
+        >
+          Reputation Leaderboard
+          <span id="tab-lb-count" class="tab-count mono">0</span>
+        </button>
+      </nav>
+
+      <!-- TAB 1: BOUNTIES EXPLORER -->
+      <section id="panel-bounties" class="tab-panel is-active" role="tabpanel">
+        <div class="toolbar">
+          <div class="filter-group" role="group" aria-label="Filter bounties by status">
+            <button class="filter-pill is-active" data-status="ALL" type="button">All</button>
+            <button class="filter-pill" data-status="OPEN" type="button">Open</button>
+            <button class="filter-pill" data-status="DISPUTED" type="button">Disputed</button>
+            <button class="filter-pill" data-status="COMPLETED" type="button">Completed</button>
+            <button class="filter-pill" data-status="REFUNDED" type="button">Refunded</button>
+          </div>
+          <div class="search-wrap">
+            <input
+              id="bounty-search"
+              class="input input--sm"
+              type="search"
+              placeholder="Search ID, title, category, g1 address..."
+              aria-label="Search bounties"
+            />
+          </div>
+        </div>
+
+        <div class="ledger-card">
+          <div class="table-wrap">
+            <table class="ledger-table">
+              <thead>
+                <tr>
+                  <th style="width: 68px">ID</th>
+                  <th>Bounty Title &amp; Category</th>
+                  <th style="width: 120px">Status</th>
+                  <th style="width: 130px">Milestones</th>
+                  <th style="width: 175px" class="num-col">Total / Escrowed</th>
+                  <th style="width: 145px" class="num-col">Expiry Block</th>
+                  <th style="width: 90px"></th>
+                </tr>
+              </thead>
+              <tbody id="bounties-tbody">
+                <tr>
+                  <td colspan="7" class="empty-cell">Querying Onyx-1 ABCI RPC...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: CREATE FUNDED BOUNTY BUILDER -->
+      <section id="panel-create" class="tab-panel" role="tabpanel">
+        <div class="split-layout">
+          <div class="ledger-card panel-pad">
+            <div class="section-head">
+              <div>
+                <h2 class="section-title">Create Funded Escrow Bounty</h2>
+                <p class="section-desc">
+                  All milestones are locked upfront in exact <code class="mono">ugnot</code> inside the
+                  realm escrow. Matches <code class="mono">CreateBounty(...)</code> verbatim.
+                </p>
+              </div>
+            </div>
+
+            <form id="create-bounty-form" class="form-stack" novalidate>
+              <div class="field-row">
+                <div class="field">
+                  <label class="label" for="cb-title">Bounty Title *</label>
+                  <input
+                    id="cb-title"
+                    class="input"
+                    type="text"
+                    maxlength="160"
+                    required
+                    placeholder="e.g. Security Audit & Fuzz Suite for VeriBounty Realm"
+                  />
+                </div>
+                <div class="field field--narrow">
+                  <label class="label" for="cb-category">Category *</label>
+                  <input
+                    id="cb-category"
+                    class="input"
+                    type="text"
+                    maxlength="64"
+                    required
+                    value="Security"
+                    placeholder="Security, Protocol, Tooling..."
+                  />
+                </div>
+              </div>
+
+              <div class="field">
+                <label class="label" for="cb-description">Specification &amp; Acceptance Criteria *</label>
+                <textarea
+                  id="cb-description"
+                  class="input textarea"
+                  rows="3"
+                  maxlength="4000"
+                  required
+                  placeholder="Define deliverables, test coverage requirements, and SHA-256 verification artifact format..."
+                ></textarea>
+              </div>
+
+              <div class="field-row">
+                <div class="field">
+                  <label class="label" for="cb-repo">Repository HTTPS URL (optional)</label>
+                  <input
+                    id="cb-repo"
+                    class="input mono"
+                    type="url"
+                    placeholder="https://github.com/org/repo"
+                  />
+                </div>
+                <div class="field field--narrow">
+                  <label class="label" for="cb-expiry">Expiry Window (blocks) *</label>
+                  <input
+                    id="cb-expiry"
+                    class="input mono tabular"
+                    type="number"
+                    min="1"
+                    step="1"
+                    value="25000"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div class="field-row">
+                <div class="field">
+                  <label class="label" for="cb-arbiter">Designated Arbiter Address (g1...) *</label>
+                  <input
+                    id="cb-arbiter"
+                    class="input mono"
+                    type="text"
+                    required
+                    placeholder="g1......................................"
+                  />
+                  <span class="field-hint">Must be a valid Gno address distinct from the sponsor.</span>
+                </div>
+                <div class="field field--narrow">
+                  <label class="label" for="cb-keyname">gnokey Key Name</label>
+                  <input
+                    id="cb-keyname"
+                    class="input mono"
+                    type="text"
+                    placeholder="my-sponsor-key"
+                  />
+                </div>
+              </div>
+
+              <div class="milestones-builder">
+                <div class="milestones-builder-head">
+                  <div>
+                    <h3 class="subhead">Milestones Schedule (1–20)</h3>
+                    <p class="field-hint">
+                      Pipe-delimited titles (<code class="mono">|</code> disallowed inside title) &amp;
+                      exact positive <code class="mono">ugnot</code> amounts.
+                    </p>
+                  </div>
+                  <button id="add-ms-btn" class="btn btn--outline btn--sm" type="button">
+                    + Add Milestone
+                  </button>
+                </div>
+
+                <div id="create-milestones-list" class="ms-rows"></div>
+
+                <div class="deposit-tally">
+                  <div>
+                    <span class="tally-label">EXACT ESCROW DEPOSIT (<code class="mono">-send</code>)</span>
+                    <div id="cb-total-ugnot" class="tally-ugnot mono tabular">0 ugnot</div>
+                  </div>
+                  <div class="tally-right">
+                    <span class="tally-label">GNOT EQUIVALENT</span>
+                    <div id="cb-total-gnot" class="tally-gnot mono tabular">0 GNOT</div>
+                  </div>
+                </div>
+              </div>
+
+              <div id="cb-error" class="form-error hidden" role="alert"></div>
+
+              <div class="form-actions">
+                <button class="btn btn--primary" type="submit">
+                  Build Transaction &amp; CLI Command
+                </button>
+                <button id="cb-adena-exec" class="btn btn--emerald hidden" type="button">
+                  Sign &amp; Broadcast via Adena Wallet
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <aside class="ledger-card panel-pad output-card">
+            <div class="section-head">
+              <div>
+                <h2 class="section-title">Transaction Output</h2>
+                <p class="section-desc">
+                  Ready for <code class="mono">gnokey maketx call</code> or Adena Wallet
+                  <code class="mono">DoContract</code>.
+                </p>
+              </div>
+            </div>
+            <div id="cb-output-empty" class="empty-box">
+              Fill out the bounty specification and milestone schedule, then click
+              <strong>Build Transaction</strong> to generate a validated on-chain call with exact
+              <code class="mono">-send &lt;amount&gt;ugnot</code>.
+            </div>
+            <div id="cb-output-ready" class="tx-output hidden">
+              <div class="tx-meta-row">
+                <span class="badge badge--open mono" id="cb-out-send"></span>
+                <span class="mono muted-sm" id="cb-out-pkg"></span>
+              </div>
+              <div class="code-block-head">
+                <span class="code-label">GNOKEY CLI COMMAND</span>
+                <button id="cb-copy-cmd" class="btn btn--ghost btn--xs" type="button">Copy CLI</button>
+              </div>
+              <pre id="cb-out-cmd" class="code-pre mono"></pre>
+
+              <div class="code-block-head">
+                <span class="code-label">ADENA DOCONTRACT PAYLOAD</span>
+                <button id="cb-copy-adena" class="btn btn--ghost btn--xs" type="button">Copy JSON</button>
+              </div>
+              <pre id="cb-out-adena" class="code-pre code-pre--sm mono"></pre>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- TAB 3: LIVE SHA-256 DELIVERABLE VERIFIER -->
+      <section id="panel-verifier" class="tab-panel" role="tabpanel">
+        <div class="split-layout">
+          <div class="ledger-card panel-pad">
+            <div class="section-head">
+              <div>
+                <h2 class="section-title">Cryptographic SHA-256 Deliverable Verifier</h2>
+                <p class="section-desc">
+                  Hash any public <code class="mono">https://</code> deliverable URL or raw text
+                  and compare directly against an on-chain milestone SHA-256 commitment.
+                </p>
+              </div>
+            </div>
+
+            <form id="verify-form" class="form-stack" novalidate>
+              <div class="mode-switch" role="group" aria-label="Verification input mode">
+                <button class="mode-btn is-active" data-mode="url" type="button">
+                  Fetch &amp; Hash HTTPS URL
+                </button>
+                <button class="mode-btn" data-mode="text" type="button">
+                  Hash Raw Text / Payload
+                </button>
+              </div>
+
+              <div id="vf-onchain-row" class="field">
+                <label class="label" for="vf-milestone-select">Compare Against On-Chain Milestone (optional)</label>
+                <select id="vf-milestone-select" class="input">
+                  <option value="">Manual SHA-256 comparison (or compute only)</option>
+                </select>
+              </div>
+
+              <div id="vf-url-wrap" class="field">
+                <label class="label" for="vf-url">Public HTTPS Deliverable URL</label>
+                <input
+                  id="vf-url"
+                  class="input mono"
+                  type="url"
+                  placeholder="https://raw.githubusercontent.com/org/repo/main/deliverable.md"
+                />
+                <span class="field-hint">Max 10 MiB. Private/localhost network targets are blocked.</span>
+              </div>
+
+              <div id="vf-text-wrap" class="field hidden">
+                <label class="label" for="vf-text">Raw UTF-8 Deliverable Text</label>
+                <textarea
+                  id="vf-text"
+                  class="input mono textarea"
+                  rows="5"
+                  placeholder="Paste release notes, audit report text, or canonical manifest bytes..."
+                ></textarea>
+              </div>
+
+              <div class="field">
+                <label class="label" for="vf-expected">Expected On-Chain SHA-256 Digest (64 hex chars, optional)</label>
+                <input
+                  id="vf-expected"
+                  class="input mono"
+                  type="text"
+                  maxlength="64"
+                  placeholder="e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                />
+              </div>
+
+              <div id="vf-error" class="form-error hidden" role="alert"></div>
+
+              <div class="form-actions">
+                <button id="vf-submit-btn" class="btn btn--primary" type="submit">
+                  Compute &amp; Verify SHA-256
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <aside class="ledger-card panel-pad output-card">
+            <div class="section-head">
+              <div>
+                <h2 class="section-title">Verification Certificate</h2>
+                <p class="section-desc">Deterministic SHA-256 audit result from server crypto engine.</p>
+              </div>
+            </div>
+            <div id="vf-output-empty" class="empty-box">
+              Submit a public HTTPS artifact URL or raw text to compute its canonical 64-character
+              lowercase SHA-256 digest and verify integrity against on-chain commitments.
+            </div>
+            <div id="vf-output-ready" class="verify-result hidden">
+              <div id="vf-verdict-banner" class="verdict-banner"></div>
+              <dl class="meta-dl">
+                <dt>COMPUTED SHA-256</dt>
+                <dd class="hash-row">
+                  <code id="vf-res-computed" class="mono hash-code"></code>
+                  <button id="vf-copy-hash" class="btn btn--ghost btn--xs" type="button">Copy</button>
+                </dd>
+                <dt>EXPECTED COMMITMENT</dt>
+                <dd><code id="vf-res-expected" class="mono hash-code"></code></dd>
+                <dt>BYTE LENGTH</dt>
+                <dd id="vf-res-bytes" class="mono tabular"></dd>
+                <dt>SOURCE</dt>
+                <dd id="vf-res-source" class="mono break-all"></dd>
+              </dl>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- TAB 4: REPUTATION LEADERBOARD -->
+      <section id="panel-leaderboard" class="tab-panel" role="tabpanel">
+        <div class="formula-strip">
+          <span class="formula-tag">ON-CHAIN FORMULA</span>
+          <code class="mono">
+            Score = CompletedMilestones × 100 + ConsensusReviews × 25 + ReviewsSubmitted × 10 + floor(TotalEarnedUgnot / 1,000,000)
+          </code>
+        </div>
+        <div class="ledger-card">
+          <div class="table-wrap">
+            <table class="ledger-table">
+              <thead>
+                <tr>
+                  <th style="width: 72px">Rank</th>
+                  <th>Account Address</th>
+                  <th style="width: 110px" class="num-col">Score</th>
+                  <th style="width: 140px" class="num-col">Milestones</th>
+                  <th style="width: 190px" class="num-col">Total Earned</th>
+                  <th style="width: 130px" class="num-col">Reviews</th>
+                  <th style="width: 145px" class="num-col">Consensus</th>
+                </tr>
+              </thead>
+              <tbody id="leaderboard-tbody">
+                <tr>
+                  <td colspan="7" class="empty-cell">Querying Onyx-1 ABCI RPC...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- BOUNTY DETAIL SLIDE-OVER DRAWER -->
+    <div id="drawer-backdrop" class="drawer-backdrop hidden" aria-hidden="true"></div>
+    <aside
+      id="bounty-drawer"
+      class="drawer hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="drawer-title"
+    >
+      <div class="drawer-header">
+        <div>
+          <div class="drawer-kicker">
+            <span id="drawer-id" class="mono"></span>
+            <span id="drawer-status-badge" class="badge"></span>
+            <span id="drawer-category" class="mono muted-sm"></span>
+          </div>
+          <h2 id="drawer-title" class="drawer-title"></h2>
+        </div>
+        <div class="drawer-header-actions">
+          <a
+            id="drawer-gnoweb-link"
+            class="btn btn--outline btn--sm"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            gnoweb ↗
+          </a>
+          <button id="drawer-close-btn" class="btn btn--ghost btn--sm" type="button" aria-label="Close detail drawer">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <div id="drawer-body" class="drawer-body"></div>
+    </aside>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        <span>VeriBounty · Gno.land Onyx Testnet (<code class="mono" id="footer-chain">onyx-1</code>)</span>
+        <span class="mono">ABCI vm/qrender · Zero Synthetic Data · Adena &amp; gnokey Ready</span>
+      </div>
+    </footer>
+
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>

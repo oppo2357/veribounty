@@ -1,0 +1,18 @@
+{
+  "name": "veribounty-mcp",
+  "version": "1.0.0",
+  "description": "VeriBounty Model Context Protocol (MCP) JSON-RPC 2.0 stdio server for Gno.land Onyx-1",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "veribounty-mcp": "./dist/server.js"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/server.js"
+  }
+}

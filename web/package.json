@@ -1,0 +1,20 @@
+{
+  "name": "veribounty-web",
+  "version": "1.0.0",
+  "description": "VeriBounty companion web dashboard and live Gno.land Onyx-1 ABCI RPC API server",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p ../mcp/tsconfig.json",
+    "build": "tsc -p tsconfig.json && tsc -p ../mcp/tsconfig.json",
+    "start": "node dist/src/index.js",
+    "test": "npm run build && node --test dist/tests/*.test.js"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2"
+  }
+}
