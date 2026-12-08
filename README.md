@@ -1,6 +1,6 @@
 # VeriBounty — Verifiable On-Chain Milestone Escrow, Peer Review Reputation & AI Agent MCP Bridge on Gno.land (`onyx-1`)
 
-> **Live Web Terminal (Google Cloud Run):** Deploying to `us-central1` (live `onyx-1` ABCI RPC)  
+> **Live Web Terminal (Google Cloud Run):** https://veribounty-onyx-262249810904.us-central1.run.app  
 > **Target Onyx Testnet Realm:** `gno.land/r/g18clx9a5002c0mzcncvhyqqzejs47wwct3jxd0p/veribounty`  
 > **Gnoweb Explorer:** `https://onyx.testnets.gno.land/r/g18clx9a5002c0mzcncvhyqqzejs47wwct3jxd0p/veribounty`
 
