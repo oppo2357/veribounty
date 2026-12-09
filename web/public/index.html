@@ -45,11 +45,12 @@
             <a
               id="gnoweb-link"
               class="telemetry-link mono"
-              href="https://onyx.testnets.gno.land/r/veribounty/escrow"
+              href="https://onyx.testnets.gno.land/r/g18clx9a5002c0mzcncvhyqqzejs47wwct3jxd0p/veribounty"
+              title="gno.land/r/g18clx9a5002c0mzcncvhyqqzejs47wwct3jxd0p/veribounty"
               target="_blank"
               rel="noopener noreferrer"
             >
-              gno.land/r/veribounty/escrow ↗
+              gno.land/r/g18clx9a5002c0mzcncvhyqqzejs47wwct3jxd0p/veribounty ↗
             </a>
           </div>
         </div>
@@ -202,6 +203,42 @@
 
       <!-- TAB 2: CREATE FUNDED BOUNTY BUILDER -->
       <section id="panel-create" class="tab-panel" role="tabpanel">
+        <div class="escrow-flow-card" aria-label="On-Chain ugnot Escrow Lifecycle">
+          <div class="escrow-flow-head">
+            <span class="escrow-flow-title">ON-CHAIN UGNOT ESCROW STATE MACHINE · 7 EOA-GUARDED MSGCALL FUNCTIONS</span>
+            <span class="mono muted-sm">CEI Bank Conservation · Zero-Dust bps Splits · Anti-Rug-Pull Expiry</span>
+          </div>
+          <div class="escrow-flow-grid">
+            <div class="escrow-step">
+              <div class="escrow-step-top">
+                <span class="escrow-step-fn">1. CreateBounty</span>
+                <span class="badge badge--open">OPEN</span>
+              </div>
+              <div class="escrow-step-desc">Sponsor locks exact milestone sum in <code class="mono">ugnot</code> via <code class="mono">/vm.m_call</code>.</div>
+            </div>
+            <div class="escrow-step">
+              <div class="escrow-step-top">
+                <span class="escrow-step-fn">2. SubmitMilestone</span>
+                <span class="badge badge--submitted">SUBMITTED</span>
+              </div>
+              <div class="escrow-step-desc">Contributor commits HTTPS URL + 64-hex SHA-256; <code class="mono">AddPeerReview</code> quorum.</div>
+            </div>
+            <div class="escrow-step">
+              <div class="escrow-step-top">
+                <span class="escrow-step-fn">3. ApproveMilestone</span>
+                <span class="badge badge--paid">PAID</span>
+              </div>
+              <div class="escrow-step-desc">Sponsor releases exact <code class="mono">ugnot</code> payout &amp; credits contributor + consensus reviewers.</div>
+            </div>
+            <div class="escrow-step">
+              <div class="escrow-step-top">
+                <span class="escrow-step-fn">4. Dispute / Refund</span>
+                <span class="badge badge--resolved">SAFE EXIT</span>
+              </div>
+              <div class="escrow-step-desc"><code class="mono">OpenDispute</code> → <code class="mono">ResolveDispute</code> (0–10000 bps) or <code class="mono">ClaimExpiredRefund</code> (OPEN only).</div>
+            </div>
+          </div>
+        </div>
         <div class="split-layout">
           <div class="ledger-card panel-pad">
             <div class="section-head">
